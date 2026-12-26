@@ -48,7 +48,7 @@ Ren'Py 8.x（Python 3）发行版构建，输出受保护的发行版构建。�
 - `renpy/` 引擎代码与 Python 标准库一并封包加密，并在启动时进行一次针对篡改的完整性校验
 - **白名单加载**——仅加载构建期签名的脚本与模块，投放到游戏目录中的游离 `.rpy` 或 `.rpyc`
   文件一律拒绝，从而封堵 `un.rpyc` 式的注入反编译器
-- 发行版构建禁用开发者控制台、开发者模式，以及导出数据的 CLI 子命令（`compile`、`dialogue`、`translate`、`add_from`、`merge_strings`）；`lint` 与 `run` 仍可使用
+- 发行版构建禁用开发者控制台、开发者模式，以及导出数据的 CLI 子命令（`compile`、`dialogue`、`translate`、`add_from`、`merge_strings`、`extract_strings`）和其余一切不在允许清单内的子命令；`lint` 与 `run` 仍可使用
 
 ### 4. 原生启动器（外壳）
 

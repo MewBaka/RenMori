@@ -48,8 +48,9 @@ SCRIPT_MAGIC (b"RMSC\x01") || nonce(12) || AES-256-GCM(script_key, pickle)
 ## 3. 发行版锁定
 
 在受保护的构建中，运行时将 `config.developer = False` 与 `config.console = False`，
-并拒绝数据导出子命令（`compile`、`dialogue`、`translate`、`add_from`、
-`merge_strings`）。`renpy.sh … lint`/`run` 仍可使用。
+并且只接受 `run`、`lint`、`rmpersistent`、`quit` 这几个子命令。其余一律拒绝：数据导出子命令
+（`compile`、`dialogue`、`translate`、`add_from`、`merge_strings`、`extract_strings`），
+以及今后 Ren'Py 新增的任何子命令。
 
 ## 验证
 
