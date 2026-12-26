@@ -196,7 +196,7 @@ python tools/verify_in_renpy.py --sdk /path/to/renpy-8.5.2-sdk --game /path/to/y
 | `is already protected` | The target already has `renmori.rmc`; start from a fresh build (or the `_bak`) |
 | `backup <dir>_bak already exists` | Remove it, or pass `--no-backup`, or use `-o` to protect a copy |
 | `full protection needs the closed plugin` | The plugin download was declined or disabled; let it download, set `--plugin` / `$RENMORI_PLUGIN`, or use `--strength baseline` (see below) |
-| `Downloaded plugin failed its checksum` | The binary did not match the release's `SHA256SUMS`; retry, or check `RENMORI_PLUGIN_BASE_URL` |
+| `Downloaded plugin failed its checksum` | The binary did not match the checksum recorded in the CLI for that release; retry, check `RENMORI_PLUGIN_BASE_URL`, or upgrade `renmori` |
 | Prompt never appears in CI | By design — it only prompts on an interactive TTY |
 
 ---
@@ -208,7 +208,7 @@ a native core, and the native launcher (on by default) — is the **closed** com
 only the source is closed; the plugin itself is a free prebuilt binary. It is the
 **default**, and you do not install it by hand. The first time you run a full
 protect, `renmori` downloads the plugin for your platform from the public release,
-verifies it against the release's `SHA256SUMS`, and caches it:
+verifies it against the checksums recorded in the CLI, and caches it:
 
 ```bash
 renmori protect ./dist/MyGame-1.0-pc -o ./dist/MyGame-1.0-pc-protected
@@ -224,8 +224,8 @@ on Windows), so later builds need no network. To control it:
 |---------|--------|
 | `RENMORI_PLUGIN` | path to a plugin you already have — skips the download entirely (same as `--plugin`) |
 | `RENMORI_NO_DOWNLOAD=1` | never download; fail (or fall back, with `auto`) if the plugin is absent |
-| `RENMORI_PLUGIN_BASE_URL` | pull the binary and `SHA256SUMS` from here instead of the public release (for an air-gapped mirror) |
-| `RENMORI_PLUGIN_TAG` | which release tag to fetch |
+| `RENMORI_PLUGIN_BASE_URL` | pull the binary from here instead of the public release (for an air-gapped mirror); it must be the same binary |
+| `RENMORI_PLUGIN_TAG` | which release tag to fetch; a tag other than the CLI's own is verified against that release's `SHA256SUMS` |
 
 With no plugin and downloads disabled, a full protect **fails** rather than
 silently shipping the weaker baseline.

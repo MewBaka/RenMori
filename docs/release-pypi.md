@@ -31,14 +31,25 @@ must match.)
 1. Bump `version` in `pyproject.toml` **and** `__version__` in
    `src/renmori/__init__.py` to the same value (PyPI rejects re-uploading a
    version).
-2. Commit, then tag and push:
+2. If this release moves to a new plugin, point the CLI at it once the plugin
+   release is final:
+
+   ```bash
+   python tools/pin_plugin.py plugin-v1.2.6
+   ```
+
+   This sets `PLUGIN_RELEASE_TAG` and records the SHA-256 of each plugin binary
+   in `PLUGIN_SHA256` (`src/renmori/cli.py`). The CLI checks its download against
+   those, so do not replace an asset of a plugin release after a CLI that names
+   it has shipped; publish a new plugin tag instead.
+3. Commit, then tag and push:
 
    ```bash
    git tag v1.0.0
    git push origin v1.0.0
    ```
 
-3. The workflow builds the sdist + wheel, runs `twine check`, and publishes.
+4. The workflow builds the sdist + wheel, runs `twine check`, and publishes.
    Watch it under the repo's **Actions** tab.
 
 After the first publish, users install with:

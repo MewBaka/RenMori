@@ -81,7 +81,7 @@ Tkinter 随 CPython 一同发行，图形界面不引入任何额外依赖；未
 
 1. 点击「保护」后，图形界面弹出确认对话框，显示输入路径与输出路径
 2. 确认后，图形界面以 `-y` 参数调用 `renmori protect`，CLI 不再进行终端确认
-3. 完整保护首次运行时，插件会**直接下载**，不再单独征询；下载后的插件按 Release 的 `SHA256SUMS` 校验并缓存，不希望联网时请设置 `RENMORI_PLUGIN` 或 `RENMORI_NO_DOWNLOAD=1`，详见 [usage.zh-CN.md](usage.zh-CN.md) 中的「基线保护与完整保护」
+3. 完整保护首次运行时，插件会**直接下载**，不再单独征询；下载后的插件按 CLI 内置的校验和校验并缓存，不希望联网时请设置 `RENMORI_PLUGIN` 或 `RENMORI_NO_DOWNLOAD=1`，详见 [usage.zh-CN.md](usage.zh-CN.md) 中的「基线保护与完整保护」
 4. 任务结束后，仅当退出码为 0 且 JSON 结果的 `status` 为 `ok` 时，状态栏显示「✓ 完成」
 
 成功后的发布指引会输出在日志区中，图形界面不提供 `--no-hints`、`--quiet` 与 `--no-color` 选项。

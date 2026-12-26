@@ -81,7 +81,7 @@ The Protect tab has no exclude list or key source settings; for those, generate 
 
 1. Clicking Protect opens a confirmation dialog showing the input and output paths
 2. Once confirmed, the GUI runs `renmori protect` with `-y`, so the CLI asks no further questions
-3. On the first full protection, the plugin is **downloaded directly** without a separate prompt; it is checked against the release's `SHA256SUMS` and cached, and to stay offline set `RENMORI_PLUGIN` or `RENMORI_NO_DOWNLOAD=1` (see "Baseline and full protection" in [usage.md](usage.md))
+3. On the first full protection, the plugin is **downloaded directly** without a separate prompt; it is checked against the checksums recorded in the CLI and cached, and to stay offline set `RENMORI_PLUGIN` or `RENMORI_NO_DOWNLOAD=1` (see "Baseline and full protection" in [usage.md](usage.md))
 4. When the job ends, the status bar shows ✓ Done only if the exit code is 0 and the JSON result's `status` is `ok`
 
 The release guidance printed on success appears in the log area; the GUI does not expose `--no-hints`, `--quiet` or `--no-color`.

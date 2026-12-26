@@ -13,7 +13,7 @@ RenMori 采用开核架构。开放的 `renmori` 命令行工具是集成点：�
 - `renmori protect` 的 `--plugin <path>` 参数
 - `RENMORI_PLUGIN` 环境变量
 - 以插件发布标签区分的本地缓存（`$XDG_CACHE_HOME/renmori/plugin/<tag>` 或 `~/.cache/renmori/plugin/<tag>`；Windows 上为 `%LOCALAPPDATA%\renmori\plugin\<tag>`）
-- 从公开发布页下载当前平台对应的文件，依据 `SHA256SUMS` 校验后写入缓存（设置 `RENMORI_NO_DOWNLOAD` 时跳过；`RENMORI_PLUGIN_BASE_URL` 与 `RENMORI_PLUGIN_TAG` 可覆盖下载地址与标签）
+- 从公开发布页下载当前平台对应的文件，依据 CLI 内置的校验和校验后写入缓存（设置 `RENMORI_NO_DOWNLOAD` 时跳过；`RENMORI_PLUGIN_BASE_URL` 与 `RENMORI_PLUGIN_TAG` 可覆盖下载地址与标签）
 
 `strength` 为 `baseline` 时完全跳过插件查找。`<path>` 是一个可执行文件，或一个由开放工具以当前 Python 解释器运行的 `.py` 脚本。插件只有在一次成功的 `capabilities` 握手（见下）之后才被使用；握手失败的插件被视作不存在。
 
