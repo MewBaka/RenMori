@@ -24,8 +24,11 @@ STREAM_THRESHOLD = 4 * 1024 * 1024
 # on disk (e.g. an injected un.rpyc decompiler) is refused.
 _SCRIPT_EXTS = (".rpyc", ".rpymc", ".rpy", ".rpym", ".rpe", ".rpe.py")
 
-# Command-line subcommands that export game data; refused in a protected build.
-_BLOCKED_COMMANDS = {"compile", "dialogue", "translate", "add_from", "merge_strings"}
+# Command-line subcommands a protected build still accepts. Every other one is
+# refused: Ren'Py's data exporters (compile, dialogue, translate, add_from,
+# merge_strings, extract_strings) and whatever a later Ren'Py adds. Listing the
+# commands to refuse instead went stale once: extract_strings was not on it.
+_ALLOWED_COMMANDS = {"run", "lint", "rmpersistent", "quit"}
 
 _installed = False
 
@@ -180,7 +183,7 @@ def _install_lockdown(renpy):
 
     try:
         command = getattr(renpy.game.args, "command", None)
-        if command in _BLOCKED_COMMANDS:
+        if command is not None and command not in _ALLOWED_COMMANDS:
             renpy_log("renmori: refusing command %r in a protected build" % command)
             raise SystemExit(2)
     except SystemExit:

@@ -446,14 +446,25 @@ def plugin_env(tmp_path, monkeypatch):
     monkeypatch.delenv("RENMORI_NO_DOWNLOAD", raising=False)  # re-enable downloads
     rel = tmp_path / "release"
     rel.mkdir()
-    monkeypatch.setenv("RENMORI_PLUGIN_BASE_URL", "file://" + str(rel))
+    monkeypatch.setenv("RENMORI_PLUGIN_BASE_URL", rel.as_uri())   # file:///..., on Windows too
     cli._QUIET, cli._LANG = False, "en"
     return rel
 
 
-def test_plugin_downloads_verifies_and_caches(plugin_env):
+def _pin(monkeypatch, asset, blob):
+    """Record `blob` as the released binary for the default tag."""
+    monkeypatch.setattr(cli, "PLUGIN_SHA256", {asset: hashlib.sha256(blob).hexdigest()})
+
+
+def _nothing_cached(plugin_env, asset):
+    cache = plugin_env.parent / "cache"
+    return not cache.exists() or not list(cache.rglob(asset))
+
+
+def test_plugin_downloads_verifies_and_caches(plugin_env, monkeypatch):
     asset = cli._plugin_asset()
     _fake_release(plugin_env, asset, b"#!/bin/sh\necho plugin\n")
+    _pin(monkeypatch, asset, b"#!/bin/sh\necho plugin\n")
     p = cli._ensure_plugin(_pargs())
     assert p and os.path.isfile(p)
     assert open(p, "rb").read() == b"#!/bin/sh\necho plugin\n"
@@ -464,12 +475,76 @@ def test_plugin_downloads_verifies_and_caches(plugin_env):
     assert cli._ensure_plugin(_pargs()) == p
 
 
-def test_plugin_download_rejects_bad_checksum(plugin_env):
+def test_plugin_download_rejects_bad_checksum(plugin_env, monkeypatch):
     asset = cli._plugin_asset()
-    (plugin_env / asset).write_bytes(b"real bytes")
+    _fake_release(plugin_env, asset, b"real bytes")
+    monkeypatch.setattr(cli, "PLUGIN_SHA256", {asset: "00" * 32})
+    assert cli._ensure_plugin(_pargs()) is None
+    assert _nothing_cached(plugin_env, asset)
+
+
+def test_plugin_download_does_not_trust_the_releases_own_sums(plugin_env, monkeypatch):
+    # The asset was replaced after this CLI shipped, and the SHA256SUMS beside it
+    # was regenerated to match. Only the digest recorded in the CLI can tell.
+    asset = cli._plugin_asset()
+    _pin(monkeypatch, asset, b"the binary that was released")
+    _fake_release(plugin_env, asset, b"a different binary")   # writes matching SHA256SUMS
+    assert cli._ensure_plugin(_pargs()) is None
+    assert _nothing_cached(plugin_env, asset)
+
+
+def test_plugin_download_needs_a_recorded_checksum(plugin_env, monkeypatch):
+    asset = cli._plugin_asset()
+    _fake_release(plugin_env, asset, b"x")
+    monkeypatch.setattr(cli, "PLUGIN_SHA256", {})
+    assert cli._ensure_plugin(_pargs()) is None
+    assert _nothing_cached(plugin_env, asset)
+
+
+def test_plugin_other_tag_is_checked_against_its_release_sums(plugin_env, monkeypatch):
+    # No digests are recorded for a tag other than the default, so the release's
+    # SHA256SUMS is all there is to check against.
+    asset = cli._plugin_asset()
+    monkeypatch.setenv("RENMORI_PLUGIN_TAG", "plugin-v0.0.0-staging")
+    (plugin_env / asset).write_bytes(b"staging build")
     (plugin_env / "SHA256SUMS").write_text("%s  %s\n" % ("00" * 32, asset))
     assert cli._ensure_plugin(_pargs()) is None
-    assert not (plugin_env.parent / "cache").exists() or not list((plugin_env.parent / "cache").rglob(asset))
+    _fake_release(plugin_env, asset, b"staging build")
+    p = cli._ensure_plugin(_pargs())
+    assert p and open(p, "rb").read() == b"staging build"
+
+
+def test_recorded_checksums_cover_every_platform_asset():
+    assets = set(cli._PLUGIN_ASSET.values()) | {"renmori-plugin-mac-arm64", "renmori-plugin-mac-x86_64"}
+    assert set(cli.PLUGIN_SHA256) == assets
+    for digest in cli.PLUGIN_SHA256.values():
+        assert len(digest) == 64 and set(digest) <= set("0123456789abcdef")
+
+
+def test_pin_plugin_rewrites_tag_and_checksums():
+    # tools/pin_plugin.py is how a release updates the two constants together.
+    import importlib.util
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools", "pin_plugin.py")
+    spec = importlib.util.spec_from_file_location("pin_plugin", path)
+    pin = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pin)
+
+    sums = pin.parse_sums("%s  renmori-plugin-linux-x64\n%s *renmori-plugin-win-x64.exe\n%s  SHA256SUMS\n"
+                          % ("ab" * 32, "CD" * 32, "ef" * 32))
+    assert sums == {"renmori-plugin-linux-x64": "ab" * 32, "renmori-plugin-win-x64.exe": "cd" * 32}
+    with pytest.raises(ValueError):
+        pin.parse_sums("nothex  renmori-plugin-linux-x64\n")
+
+    with open(pin.CLI, encoding="utf-8") as f:
+        source = f.read()
+    out = pin.rewrite(source, "plugin-v9.9.9", sums)
+    assert 'PLUGIN_RELEASE_TAG = "plugin-v9.9.9"\n' in out
+    table = out[out.index("PLUGIN_SHA256 = {"):]
+    ns = {}
+    exec(table[:table.index("}") + 1], ns)
+    assert ns["PLUGIN_SHA256"] == sums
+    # nothing else moved
+    assert len(out.splitlines()) == len(source.splitlines()) - (len(cli.PLUGIN_SHA256) - len(sums))
 
 
 def test_plugin_no_download_env_disables_fetch(plugin_env, monkeypatch):

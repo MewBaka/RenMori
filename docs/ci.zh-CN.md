@@ -56,7 +56,7 @@ stdout 的最后一行始终是一个 JSON 对象（`{"status": "ok", …}` 或 
 
 未设置 `strength` 时，`protect` 使用闭源插件声明的最强强度；若无可用插件则**失败**（退出码 2），而不会静默地以较弱的基线格式发行。`--strength auto` 保留“有插件则完整保护、否则基线”的回退行为；`--strength baseline` 强制使用开源格式，且从不下载插件。
 
-插件的查找顺序为：`--plugin`、`RENMORI_PLUGIN`、本地缓存（`~/.cache/renmori/plugin/<tag>`，Windows 上为 `%LOCALAPPDATA%\renmori\plugin\<tag>`），最后从公开发布页下载并依据 `SHA256SUMS` 校验。CI 中下载无需确认。在多次运行之间缓存该目录可避免重复下载。离线运行环境应预先放置插件并以 `RENMORI_PLUGIN` 指向它，或设置 `RENMORI_NO_DOWNLOAD=1` 禁止任何下载。`RENMORI_PLUGIN_BASE_URL` 与 `RENMORI_PLUGIN_TAG` 分别用于指定镜像地址与发布标签。
+插件的查找顺序为：`--plugin`、`RENMORI_PLUGIN`、本地缓存（`~/.cache/renmori/plugin/<tag>`，Windows 上为 `%LOCALAPPDATA%\renmori\plugin\<tag>`），最后从公开发布页下载并依据 CLI 内置的校验和校验。CI 中下载无需确认。在多次运行之间缓存该目录可避免重复下载。离线运行环境应预先放置插件并以 `RENMORI_PLUGIN` 指向它，或设置 `RENMORI_NO_DOWNLOAD=1` 禁止任何下载。`RENMORI_PLUGIN_BASE_URL` 与 `RENMORI_PLUGIN_TAG` 分别用于指定镜像地址与发布标签。镜像提供的必须是与发布页相同的二进制；CLI 没有为其他标签内置校验和，这类标签依据该发布自身的 `SHA256SUMS` 校验。
 
 ## CI 中的密钥
 

@@ -79,11 +79,13 @@ fallback; `--strength baseline` forces the open format and never downloads.
 The plugin is looked up in this order: `--plugin`, `RENMORI_PLUGIN`, the local
 cache (`~/.cache/renmori/plugin/<tag>`, or `%LOCALAPPDATA%\renmori\plugin\<tag>`
 on Windows), and finally a download from the public release, verified against
-`SHA256SUMS`. In CI the download proceeds without a prompt. Cache that directory
+the checksums recorded in the CLI. In CI the download proceeds without a prompt. Cache that directory
 between runs to avoid re-downloading. On an offline runner, provision the plugin
 and point `RENMORI_PLUGIN` at it, or set `RENMORI_NO_DOWNLOAD=1` to forbid any
 download. `RENMORI_PLUGIN_BASE_URL` and `RENMORI_PLUGIN_TAG` select a mirror and
-a release tag.
+a release tag. A mirror has to serve the same binaries as the release. Another
+tag has no checksums recorded in the CLI and is verified against that release's
+own `SHA256SUMS`.
 
 ## Keys in CI
 

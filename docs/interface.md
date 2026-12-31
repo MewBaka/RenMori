@@ -11,7 +11,7 @@ The open tool locates the plugin, in order:
 - the `--plugin <path>` argument to `renmori protect`
 - the `RENMORI_PLUGIN` environment variable
 - the local cache, keyed by the plugin release tag (`$XDG_CACHE_HOME/renmori/plugin/<tag>` or `~/.cache/renmori/plugin/<tag>`; `%LOCALAPPDATA%\renmori\plugin\<tag>` on Windows)
-- a download of the asset for the host platform from the public release, verified against its `SHA256SUMS` and then cached (skipped when `RENMORI_NO_DOWNLOAD` is set; `RENMORI_PLUGIN_BASE_URL` and `RENMORI_PLUGIN_TAG` override the source and tag)
+- a download of the asset for the host platform from the public release, verified against the checksums recorded in the CLI and then cached (skipped when `RENMORI_NO_DOWNLOAD` is set; `RENMORI_PLUGIN_BASE_URL` and `RENMORI_PLUGIN_TAG` override the source and tag)
 
 Discovery is skipped entirely when `strength` is `baseline`. `<path>` is an executable, or a `.py` script that the open tool runs with the current Python interpreter. A plugin is used only after a successful `capabilities` handshake (below); a plugin that fails the handshake is treated as absent.
 

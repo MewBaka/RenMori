@@ -55,7 +55,7 @@ These are hard rules, not preferences:
 4. **No telemetry / no phone-home.** The loader framework is open precisely so
    people can verify this. The runtime shipped in games makes no network calls;
    the build-time CLI contacts the network only to download the closed plugin
-   from the public release, verified against `SHA256SUMS`. Don't add any other
+   from the public release, verified against the checksums recorded in the CLI. Don't add any other
    network calls.
 5. **Honesty about protection.** Don't add claims, in code comments, docs, or
    messages, that exceed what [docs/threat-model.md](docs/threat-model.md)

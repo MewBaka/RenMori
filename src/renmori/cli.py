@@ -73,14 +73,28 @@ PLUGIN_INTERFACE = 1
 # The closed poly plugin is a single prebuilt binary, distributed from the PUBLIC
 # RenMori release (free to use; only the source is closed). When no plugin is
 # supplied, the CLI downloads the right one for this platform, verifies it against
-# the release's SHA256SUMS, and caches it. All of this is overridable by env for
+# the digests below, and caches it. All of this is overridable by env for
 # air-gapped builds and for pointing at a staging release:
 #   RENMORI_PLUGIN            explicit plugin path (skips everything below)
 #   RENMORI_NO_DOWNLOAD=1     never auto-download (fail/fall back instead)
-#   RENMORI_PLUGIN_BASE_URL   where <asset> and SHA256SUMS live (default: the release)
+#   RENMORI_PLUGIN_BASE_URL   where <asset> lives (default: the release)
 #   RENMORI_PLUGIN_TAG        release tag to pull (default: PLUGIN_RELEASE_TAG)
 PLUGIN_RELEASE_TAG = "plugin-v1.2.6"
 PLUGIN_RELEASE_BASE = "https://github.com/MewBaka/RenMori/releases/download"
+# SHA-256 of every asset of PLUGIN_RELEASE_TAG. A download of that tag is checked
+# against these, not against the SHA256SUMS published beside the binary: that file
+# comes from the same place as the binary, so it catches a damaged download but
+# would vouch for a replaced one. Recorded here, the binary this CLI goes on to
+# run is the one that existed when this CLI was released. A mirror of the tag
+# (RENMORI_PLUGIN_BASE_URL) is held to the same digests. Another tag
+# (RENMORI_PLUGIN_TAG) has none recorded and is checked against its own
+# SHA256SUMS. tools/pin_plugin.py rewrites the tag and this table for a release.
+PLUGIN_SHA256 = {
+    "renmori-plugin-linux-x64": "55b2052901673d26a08852bd97bf5edca18c7880cdd9ea26c4f7ae85f308b4b9",
+    "renmori-plugin-mac-arm64": "7090e10c079ee2eac31b23cf1cc0e199e367abb36e73c75467448314ec799f84",
+    "renmori-plugin-mac-x86_64": "9b3626c9601967c918f00efbba3c1d96c4d120609993f07eb690771b733d32dd",
+    "renmori-plugin-win-x64.exe": "21d96ce527d21174d1fbdde9a8cc54faa1afb19c3712480621f282b3ccfc1c6d",
+}
 _PLUGIN_ASSET = {
     "linux": "renmori-plugin-linux-x64",
     "win32": "renmori-plugin-win-x64.exe",
@@ -814,9 +828,10 @@ def _ensure_plugin(args):
 
 
 def _download_plugin(args, asset, dest):
-    """Fetch `asset` from the release, verify its SHA256SUMS line, cache it at
-    `dest`, and return the path (None on decline/error). Prompts on an interactive
-    terminal; downloads without asking in CI, --quiet, or with -y."""
+    """Fetch `asset` from the release, verify its SHA-256 (the digest recorded in
+    PLUGIN_SHA256 for the default tag, the release's SHA256SUMS for any other),
+    cache it at `dest`, and return the path (None on decline/error). Prompts on an
+    interactive terminal; downloads without asking in CI, --quiet, or with -y."""
     tag = os.environ.get("RENMORI_PLUGIN_TAG", PLUGIN_RELEASE_TAG)
     base = os.environ.get("RENMORI_PLUGIN_BASE_URL") or (PLUGIN_RELEASE_BASE + "/" + tag)
     base = base.rstrip("/")
@@ -836,10 +851,15 @@ def _download_plugin(args, asset, dest):
             return None
 
     try:
-        sums = urllib.request.urlopen(base + "/SHA256SUMS", timeout=60).read().decode("utf-8")
-        want = _sha_for(sums, asset)
-        if not want:
-            raise RuntimeError("no SHA256SUMS entry for %s" % asset)
+        if tag == PLUGIN_RELEASE_TAG:
+            want = PLUGIN_SHA256.get(asset)
+            if not want:
+                raise RuntimeError("no checksum recorded for %s" % asset)
+        else:
+            sums = urllib.request.urlopen(base + "/SHA256SUMS", timeout=60).read().decode("utf-8")
+            want = _sha_for(sums, asset)
+            if not want:
+                raise RuntimeError("no SHA256SUMS entry for %s" % asset)
         _step(_t("plugin_downloading", asset=asset))
         blob = urllib.request.urlopen(url, timeout=600).read()
     except Exception as e:  # noqa: BLE001 - any fetch error -> no plugin, clear message

@@ -76,7 +76,8 @@ weakened, never the reverse. Concretely:
   which blocks `un.rpyc`-style injection decompilers
 - Release builds disable the developer console, developer mode, and the
   data-exporting CLI subcommands (`compile`, `dialogue`, `translate`,
-  `add_from`, `merge_strings`); `lint` and `run` stay available
+  `add_from`, `merge_strings`, `extract_strings`) along with every other
+  subcommand not on a short allow-list; `lint` and `run` stay available
 
 ### 4. Native launcher (the shell)
 

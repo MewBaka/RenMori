@@ -33,7 +33,7 @@ jobs:
           echo "produce ./dist/MyGame-pc here"
 
       # Full protection (the default) uses the closed plugin, downloaded once from
-      # the public release and verified against SHA256SUMS. Cache it between runs;
+      # the public release and verified against the checksums recorded in the CLI. Cache it between runs;
       # keep the key's tag in sync with the plugin release tag renmori pulls.
       - uses: actions/cache@v4
         with:

@@ -174,14 +174,14 @@ python tools/verify_in_renpy.py --sdk /path/to/renpy-8.5.2-sdk --game /path/to/y
 | `is already protected` | 目标已含 `renmori.rmc`；请从全新构建（或 `_bak`）重新开始 |
 | `backup <dir>_bak already exists` | 删除它，或传入 `--no-backup`，或用 `-o` 保护一份副本 |
 | `full protection needs the closed plugin` | 下载被拒绝或禁用了；放行自动下载、设 `--plugin` / `$RENMORI_PLUGIN`,或改用 `--strength baseline`（见下文） |
-| `Downloaded plugin failed its checksum` | 二进制与 Release 的 `SHA256SUMS` 不符；重试,或检查 `RENMORI_PLUGIN_BASE_URL` |
+| `Downloaded plugin failed its checksum` | 二进制与 CLI 内置的该版本校验和不符；重试,检查 `RENMORI_PLUGIN_BASE_URL`,或升级 `renmori` |
 | CI 中始终不出现提示 | 设计如此——仅在交互式 TTY 下提示 |
 
 ---
 
 ## 基线保护与完整保护
 
-**完整保护**——每次构建的结构多态、运行时密钥派生、原生核心，以及原生启动器（默认开启）——是**闭源**组件：只有源码闭源,插件本身是免费的预编译二进制。它是**默认**,且无需手动安装:第一次做完整保护时,`renmori` 会从公开 Release 下载对应平台的插件,按 Release 的 `SHA256SUMS` 校验后缓存起来。
+**完整保护**——每次构建的结构多态、运行时密钥派生、原生核心，以及原生启动器（默认开启）——是**闭源**组件：只有源码闭源,插件本身是免费的预编译二进制。它是**默认**,且无需手动安装:第一次做完整保护时,`renmori` 会从公开 Release 下载对应平台的插件,按 CLI 内置的校验和校验后缓存起来。
 
 ```bash
 renmori protect ./dist/MyGame-1.0-pc -o ./dist/MyGame-1.0-pc-protected
@@ -195,8 +195,8 @@ renmori protect ./dist/MyGame-1.0-pc -o ./dist/MyGame-1.0-pc-protected
 |---------|------|
 | `RENMORI_PLUGIN` | 指向你已有的插件,完全跳过下载(等同 `--plugin`) |
 | `RENMORI_NO_DOWNLOAD=1` | 从不下载;插件缺失时直接失败(`auto` 下则退回基线) |
-| `RENMORI_PLUGIN_BASE_URL` | 从这里取二进制与 `SHA256SUMS`,而非公开 Release(用于内网镜像) |
-| `RENMORI_PLUGIN_TAG` | 拉取哪个 Release 标签 |
+| `RENMORI_PLUGIN_BASE_URL` | 从这里取二进制,而非公开 Release(用于内网镜像);必须是同一份二进制 |
+| `RENMORI_PLUGIN_TAG` | 拉取哪个 Release 标签;非 CLI 自带的标签按该 Release 的 `SHA256SUMS` 校验 |
 
 无插件且禁用下载时,完整保护会**直接失败**,而不会悄悄退化为较弱的基线。
 

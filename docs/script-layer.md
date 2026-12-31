@@ -55,9 +55,10 @@ Legitimate scripts come only from the container. Verified: a planted
 ## 3. Release lockdown
 
 In a protected build the runtime sets `config.developer = False` and
-`config.console = False`, and refuses data-exporting subcommands (`compile`,
-`dialogue`, `translate`, `add_from`, `merge_strings`). `renpy.sh … lint`/`run`
-still work.
+`config.console = False`, and accepts only the subcommands `run`, `lint`,
+`rmpersistent` and `quit`. Everything else is refused: the data exporters
+(`compile`, `dialogue`, `translate`, `add_from`, `merge_strings`,
+`extract_strings`) and any subcommand a later Ren'Py adds.
 
 ## Verification
 
